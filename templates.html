@@ -106,18 +106,39 @@
     const params = new URLSearchParams(location.search);
     let activeFilter = params.get('occasion') || 'all';
 
-    function showTemplates(filter) {
-      activeFilter = filter;
-      let visible = 0;
-      cards.forEach(card => {
-        const show = filter === 'all' || card.dataset.occasions.split(' ').includes(filter);
-        card.hidden = !show;
-        if (show) visible++;
+    
+function showTemplates(filter) {
+  activeFilter = filter;
+  let visible = 0;
+
+  cards.forEach(card => {
+    const supported = card.dataset.occasions.split(' ');
+    const show = filter === 'all' || supported.includes(filter);
+
+    card.hidden = !show;
+
+    if (show) {
+      visible++;
+
+      card.querySelectorAll('a[href*="editor.html"]').forEach(link => {
+        const url = new URL(link.href);
+        url.searchParams.set('occasion', filter === 'all'
+          ? (supported[0] || 'shaadi')
+          : filter);
+        link.href = url.pathname + url.search;
       });
-      filters.forEach(button => button.classList.toggle('active', button.dataset.filter === filter));
-      document.getElementById('emptyState').hidden = visible !== 0;
-      document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'design' : 'designs'}`;
     }
+  });
+
+  filters.forEach(button => {
+    button.classList.toggle('active', button.dataset.filter === filter);
+  });
+
+  document.getElementById('emptyState').hidden = visible !== 0;
+  document.getElementById('resultCount').textContent =
+    `${visible} ${visible === 1 ? 'design' : 'designs'}`;
+}
+
 
     filters.forEach(button => button.addEventListener('click', () => showTemplates(button.dataset.filter)));
     document.getElementById('showAll').addEventListener('click', () => showTemplates('all'));

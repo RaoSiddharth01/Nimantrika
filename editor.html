@@ -1,45 +1,155 @@
-<!doctype html>
-<html>
+
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Editor | Nimantrika</title>
-  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#fbf7f0">
+  <title>Create Your Invitation — Nimantrika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="wrap">
-    <p><a href="templates.html">← Templates</a></p>
-    <select id="lang" style="width:auto"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
-    <div class="panel" id="form">
-      <label><span data-t="occasion"></span><select id="occasion">
-        <option value="shaadi" data-t="shaadi"></option><option value="engagement" data-t="engagement"></option>
-        <option value="birthday" data-t="birthday"></option><option value="inauguration" data-t="inauguration"></option>
-      </select></label>
-      <label><span data-t="name1"></span><input id="n1" maxlength="30"></label>
-      <div id="second"><label><span data-t="name2"></span><input id="n2" maxlength="30"></label>
-        <button id="swap" data-t="swap"></button></div>
-      <label id="r0"><span data-t="mehndi"></span><input id="d0" type="datetime-local"></label>
-      <label id="r1"><span data-t="haldi"></span><input id="d1" type="datetime-local"></label>
-      <label><span id="mainlabel"></span><input id="d2" type="datetime-local"></label>
-      <label><span data-t="venue"></span><input id="venue" maxlength="80"></label>
-      <label><span data-t="map"></span><input id="map" type="url"></label>
-      <iframe id="mapview" title="Map" style="width:100%;height:220px;border:0" hidden></iframe>
-      <label><span data-t="message"></span><select id="msg"></select></label>
-      <textarea id="own" rows="3" maxlength="200" hidden></textarea>
+<body class="editor-page">
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">न</span>
+        <span class="brand-name">Nimantrika<small>THE ART OF INVITING</small></span>
+      </a>
+      <div class="nav-actions">
+        <a href="templates.html" class="back-link" data-t="changeTemplate">Change design</a>
+        <select id="lang" class="language-select" aria-label="Choose language">
+          <option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option>
+        </select>
+      </div>
     </div>
-    <div id="pages" class="studio"></div>
-    <button id="download" data-t="download"></button>
-    <div class="panel">
-      <h2 data-t="guests"></h2>
-      <label><span data-t="name1"></span><input id="gname"></label>
-      <label><span data-t="phone"></span><input id="gphone" type="tel"></label>
-      <button id="add" data-t="add"></button>
-      <ul id="list"></ul>
+  </header>
+
+  <main class="editor-main section-shell">
+    <div class="editor-heading">
+      <div>
+        <span class="eyebrow"><span></span><span data-t="editorEyebrow">YOUR INVITATION STUDIO</span></span>
+        <h1 data-t="editorTitle">आपका निमंत्रण, आपकी कहानी।</h1>
+        <p data-t="editorSub">अपनी जानकारी भरें और सामने अपने कार्ड को बनते हुए देखें।</p>
+      </div>
+      <span class="editor-status"><span></span><span data-t="savedLocally">Saved on this device</span></span>
+    </div>
+
+    <div class="editor-layout">
+      <section class="editor-controls">
+        <div class="editor-panel">
+          <div class="panel-heading">
+            <span class="panel-step">01</span>
+            <div><h2 data-t="detailsTitle">समारोह की जानकारी</h2><p data-t="detailsSub">The details that make it yours.</p></div>
+          </div>
+
+          <form id="form" autocomplete="on">
+            <label class="field-label"><span data-t="occasion">अवसर</span>
+              <select id="occasion">
+                <option value="shaadi" data-t="shaadi">विवाह</option>
+                <option value="engagement" data-t="engagement">सगाई</option>
+                <option value="birthday" data-t="birthday">जन्मदिन</option>
+                <option value="inauguration" data-t="inauguration">उद्घाटन</option>
+              </select>
+            </label>
+
+            <div class="field-grid">
+              <label class="field-label"><span id="nameOneLabel" data-t="name1">पहला नाम</span>
+                <input id="n1" maxlength="45" placeholder="e.g. Aarav" required>
+              </label>
+              <label class="field-label" id="secondNameField"><span data-t="name2">दूसरा नाम</span>
+                <input id="n2" maxlength="45" placeholder="e.g. Meera">
+              </label>
+            </div>
+
+            <button type="button" class="subtle-button" id="swap" data-t="swap">⇄ Swap names</button>
+
+            <div id="weddingDates">
+              <div class="field-grid">
+                <label class="field-label"><span data-t="mehndi">मेहंदी</span><input id="d0" type="datetime-local"></label>
+                <label class="field-label"><span data-t="haldi">हल्दी</span><input id="d1" type="datetime-local"></label>
+              </div>
+            </div>
+
+            <label class="field-label"><span id="mainDateLabel" data-t="date">तारीख और समय</span>
+              <input id="d2" type="datetime-local">
+            </label>
+
+            <label class="field-label"><span data-t="venue">स्थान</span>
+              <input id="venue" maxlength="100" placeholder="Venue name and address">
+            </label>
+
+            <label class="field-label"><span data-t="map">Google Maps link (optional)</span>
+              <input id="map" type="url" placeholder="https://maps.google.com/...">
+            </label>
+
+            <label class="field-label"><span data-t="message">संदेश</span>
+              <select id="msg"></select>
+            </label>
+
+            <label class="field-label" id="customMessageField" hidden>
+              <span data-t="own">अपना संदेश लिखें</span>
+              <textarea id="own" rows="4" maxlength="350" placeholder="Write your invitation message..."></textarea>
+            </label>
+
+            <div class="form-divider"></div>
+            <div class="panel-heading small-panel-heading">
+              <span class="panel-step">02</span>
+              <div><h2 data-t="guestPersonal">मेहमान का नाम</h2><p data-t="guestPersonalSub">Personalise a card for each guest.</p></div>
+            </div>
+
+            <label class="field-label"><span data-t="guestName">Guest name (optional)</span>
+              <input id="guestPreview" maxlength="45" placeholder="Dear family / Guest name">
+            </label>
+          </form>
+        </div>
+
+        <div class="editor-panel guest-panel">
+          <div class="panel-heading">
+            <span class="panel-step">03</span>
+            <div><h2 data-t="guests">मेहमान सूची</h2><p data-t="guestListSub">Keep your invitees organised on this device.</p></div>
+          </div>
+
+          <div class="guest-entry">
+            <label class="field-label"><span data-t="guestName">नाम</span><input id="gname" maxlength="60" placeholder="Guest name"></label>
+            <label class="field-label"><span data-t="phone">मोबाइल नंबर</span><input id="gphone" type="tel" maxlength="16" placeholder="10-digit mobile number"></label>
+            <button type="button" id="add" class="button button-dark button-full" data-t="add">Add guest +</button>
+          </div>
+          <div class="guest-summary"><span id="guestCount">0 guests</span><button type="button" id="exportGuests" class="text-button" data-t="exportGuests">Export CSV ↓</button></div>
+          <ul id="list" class="guest-list"></ul>
+        </div>
+      </section>
+
+      <section class="preview-column">
+        <div class="preview-topline">
+          <div><span class="preview-label" data-t="livePreview">LIVE PREVIEW</span><span class="preview-dot"></span></div>
+          <span data-t="previewHint">Your design updates as you type</span>
+        </div>
+
+        <div id="pages" class="studio preview-pages"></div>
+
+        <div class="download-panel">
+          <div><h3 data-t="readyTitle">आपका निमंत्रण तैयार है?</h3><p data-t="readySub">Download your invitation as a high-quality image.</p></div>
+          <button type="button" id="download" class="button button-gold"><span data-t="download">Download invitation</span><span>↓</span></button>
+        </div>
+        <p class="privacy-note"><span>✳</span> <span data-t="privacyNote">Your details and guest list stay in this browser. No account required.</span></p>
+      </section>
     </div>
   </main>
+
+  <footer class="site-footer compact-footer">
+    <div class="footer-main">
+      <a href="index.html" class="brand footer-brand"><span class="brand-mark">न</span><span class="brand-name">Nimantrika<small>THE ART OF INVITING</small></span></a>
+      <span>© <span id="year"></span> Nimantrika</span>
+    </div>
+  </footer>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="common.js"></script>
   <script src="editor.js"></script>
 </body>
 </html>
+

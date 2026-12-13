@@ -1,145 +1,23 @@
 <!doctype html>
-<html lang="hi">
+<html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nimantrika | Digital nimantran card</title>
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <title>Nimantrika</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="hero">
     <div class="toran"></div>
-    <div class="wrap hero-grid">
-      <div>
-        <h1>Nimantrika</h1>
-        <p class="tag">Apno ko bulaiye, apne andaaz mein.</p>
-        <p>Shaadi, janamdin ya udghatan ka sundar card banaiye aur WhatsApp par bhejiye.</p>
-        <a class="cta" href="#chuniye">Card banana shuru karein</a>
-      </div>
-      <div class="samples">
-        <img src="backgrounds/inauguration-1.jpg" alt="Laal mahal card design">
-        <img src="backgrounds/shaadi-1.jpg" alt="Gulabi Ganesh card design">
-      </div>
+    <div class="wrap">
+      <select id="lang" style="width:auto"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
+      <h1>Nimantrika</h1>
+      <p class="tag" data-t="tag"></p>
+      <a class="cta" href="templates.html" data-t="custom"></a>
     </div>
   </header>
-
-  <main class="wrap">
-    <section id="chuniye">
-      <h2>Kis khushi ka nimantran hai?</h2>
-      <div class="tiles">
-        <button data-occasion="shaadi" data-design="shaadi-1"><b>Shaadi</b>Vivah, sagai, reception</button>
-        <button data-occasion="birthday" data-design="inauguration-1"><b>Janamdin</b>Bachchon se badon tak</button>
-        <button data-occasion="inauguration" data-design="inauguration-1"><b>Udghatan</b>Dukaan, office, griha pravesh</button>
-      </div>
-    </section>
-
-    <div id="studio" hidden>
-      <section class="studio">
-        <div class="panel">
-          <h2>Jaankari bhariye</h2>
-          <label>Occasion
-            <select id="occasion">
-              <option value="shaadi">Shaadi</option>
-              <option value="birthday">Birthday</option>
-              <option value="inauguration">Inauguration</option>
-            </select>
-          </label>
-          <label>Card design
-            <select id="design">
-              <option value="shaadi-1">Gulabi Ganesh</option>
-              <option value="inauguration-1">Laal Mahal</option>
-            </select>
-          </label>
-          <label>Bhasha
-            <select id="lang"><option>Hindi</option><option>English</option><option>Hinglish</option></select>
-          </label>
-          <label>Naam<input id="title" maxlength="60"></label>
-          <label>Date<input id="date" type="date"></label>
-          <label>Venue<input id="venue" maxlength="80"></label>
-          <button id="ai">AI se message likhwaiye</button>
-          <div id="options"></div>
-          <label>Message ({name} ki jagah guest ka naam aayega)
-            <textarea id="message" rows="4" maxlength="300"></textarea>
-          </label>
-        </div>
-        <div class="preview">
-          <canvas id="card" width="1080" height="1440"></canvas>
-          <button id="download">Card download karein</button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>Mehmaanon ki list</h2>
-        <label>Naam<input id="gname"></label>
-        <label>Mobile<input id="gphone" type="tel"></label>
-        <label>Group<input id="ggroup" placeholder="Parivaar"></label>
-        <button id="add">Guest jodein</button>
-        <label>CSV import (naam, mobile, group)<input id="csv" type="file" accept=".csv"></label>
-        <button id="export">CSV save karein</button>
-        <p id="count"></p>
-        <ul id="list"></ul>
-      </section>
-    </div>
-  </main>
-
-  <footer>Nimantrika · Aapki guest list aapke hi phone mein rehti hai.</footer>
-
-  <script src="card.js"></script>
-  <script src="app.js"></script>
-  <script>
-    const starters = {
-      shaadi: ['Rahul aur Priya', '{name}, hamare vivah mein saparivaar padharein.'],
-      birthday: ['Aarav ka Janamdin', '{name}, janamdin ki khushi mein zaroor aaiye.'],
-      inauguration: ['Sharma Sweets', '{name}, hamare udghatan samaroh mein padharein.']
-    };
-    document.querySelectorAll('[data-occasion]').forEach(tile => tile.onclick = () => {
-      const o = tile.dataset.occasion;
-      $('studio').hidden = false;
-      $('design').value = tile.dataset.design;
-      $('title').placeholder = starters[o][0];
-      $('message').value = starters[o][1];
-      $('occasion').value = o;
-      $('occasion').dispatchEvent(new Event('input'));
-      $('studio').scrollIntoView({ behavior: 'smooth' });
-    });
-  </script>
-  <style>
-  #thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px; }
-  #thumbs button { flex: 0 0 90px; padding: 3px; background: none; border: 3px solid transparent; }
-  #thumbs button[aria-pressed="true"] { border-color: #f47b20; }
-  #thumbs img { display: block; width: 100%; border-radius: 6px; }
-</style>
-<script>
-  const thumbs = document.createElement('div');
-  thumbs.id = 'thumbs';
-  $('design').closest('label').after(thumbs);
-  $('design').closest('label').hidden = true;
-
-  function showSelected() {
-    [...thumbs.children].forEach(b =>
-      b.setAttribute('aria-pressed', b.value === $('design').value));
-  }
-
-  [...$('design').options].forEach(option => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.value = option.value;
-    b.title = option.text;
-    const img = document.createElement('img');
-    img.src = `backgrounds/${option.value}.jpg`;
-    img.alt = option.text;
-    b.append(img);
-    b.onclick = () => {
-      $('design').value = option.value;
-      $('design').dispatchEvent(new Event('input'));
-      showSelected();
-    };
-    thumbs.append(b);
-  });
-
-  $('occasion').addEventListener('input', showSelected);
-  showSelected();
-</script>
+  <script src="common.js"></script>
+  <script>applyLang();</script>
 </body>
 </html>

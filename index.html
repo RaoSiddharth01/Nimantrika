@@ -3,21 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nimantrika</title>
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&display=swap" rel="stylesheet">
+  <title>Nimantrika | Digital nimantran card</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="toran"></div>
-    <div class="wrap">
-      <select id="lang" style="width:auto"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
-      <h1>Nimantrika</h1>
-      <p class="tag" data-t="tag"></p>
-      <a class="cta" href="templates.html" data-t="custom"></a>
+  <nav class="top"><div class="wrap">
+    <a class="brand" href="index.html">Nimantrika</a>
+    <select id="lang"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
+  </div></nav>
+
+  <header class="hero"><div class="wrap hero-grid">
+    <div>
+      <h1 data-t="tag"></h1>
+      <p data-t="sub"></p>
+      <a class="cta" href="#occasions" data-t="start"></a>
     </div>
-  </header>
+    <div class="fan">
+      <img src="backgrounds/image-1.jpg" alt="" onerror="this.remove()">
+      <img src="backgrounds/image-2.jpg" alt="" onerror="this.remove()">
+      <img src="backgrounds/image-3.jpg" alt="" onerror="this.remove()">
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <section id="occasions">
+      <h2 data-t="pick"></h2>
+      <div class="tiles">
+        <button onclick="location.href='editor.html?occasion=shaadi'" data-t="shaadi"></button>
+        <button onclick="location.href='editor.html?occasion=engagement'" data-t="engagement"></button>
+        <button onclick="location.href='editor.html?occasion=birthday'" data-t="birthday"></button>
+        <button onclick="location.href='editor.html?occasion=inauguration'" data-t="inauguration"></button>
+      </div>
+    </section>
+    <section>
+      <h2 data-t="how"></h2>
+      <div class="three">
+        <div><h3>1</h3><p data-t="s1"></p></div>
+        <div><h3>2</h3><p data-t="s2"></p></div>
+        <div><h3>3</h3><p data-t="s3"></p></div>
+      </div>
+    </section>
+    <section>
+      <h2 data-t="why"></h2>
+      <div class="three">
+        <div data-t="f1"></div>
+        <div data-t="f2"></div>
+        <div data-t="f3"></div>
+      </div>
+    </section>
+  </main>
+  <footer>Nimantrika</footer>
+
   <script src="common.js"></script>
-  <script>applyLang();</script>
+  <script>
+    Object.assign(T, {
+      sub: ['शादी, सगाई, जन्मदिन या उद्घाटन का कार्ड कुछ ही मिनट में।', 'Wedding, engagement, birthday or opening cards in minutes.', 'Shaadi, sagai, birthday ya udghatan ka card kuch hi minute mein.'],
+      start: ['कार्ड बनाएँ', 'Create your card', 'Card banaiye'],
+      pick: ['किस खुशी का निमंत्रण है?', 'What are you celebrating?', 'Kis khushi ka nimantran hai?'],
+      how: ['कैसे बनेगा', 'How it works', 'Kaise banega'],
+      s1: ['अवसर चुनें और जानकारी भरें।', 'Pick an occasion and fill in the details.', 'Occasion chunein aur details bharein.'],
+      s2: ['अपनी जानकारी के साथ टेम्पलेट देखकर चुनें।', 'Preview templates with your details and choose one.', 'Apni details ke saath template dekh kar chunein.'],
+      s3: ['डाउनलोड करें या मेहमानों को भेजें।', 'Download it or send it to your guests.', 'Download karein ya mehmaanon ko bhejein.'],
+      why: ['निमंत्रिका क्यों', 'Why Nimantrika', 'Nimantrika kyun'],
+      f1: ['हिन्दी, English और Hinglish', 'Hindi, English and Hinglish', 'Hindi, English aur Hinglish'],
+      f2: ['कार्ड पर स्थान का QR कोड', 'Venue QR code on your card', 'Card par venue ka QR code'],
+      f3: ['बिना लॉगिन, मेहमान सूची आपके फ़ोन में', 'No login, guest list stays on your phone', 'Bina login, guest list aapke phone mein']
+    });
+    applyLang();
+  </script>
 </body>
 </html>

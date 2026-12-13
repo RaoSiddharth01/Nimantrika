@@ -38,3 +38,12 @@ canvas { display: block; width: 100%; height: auto; border-radius: 10px; box-sha
 ul { list-style: none; padding: 0; }
 li { padding: 10px 0; border-bottom: 1px solid #eeded0; }
 footer { text-align: center; padding: 28px 20px; background: var(--mor); color: #e8f5f2; }
+/* purana colour */
+:root { --rani: #7d1248; --mor: #3b0a2a; --genda: #ffc857; --kagaz: #fbf1f4; --syahi: #2d1020; }
+.hero { background: radial-gradient(circle at 80% 20%, #8e1b55, #3b0a2a 70%); color: #ffeef3; }
+h1, .hero h1 { color: #ffc857; }
+.tiles button:nth-child(1) { background: #7d1248; }
+.tiles button:nth-child(2) { background: #0f6466; }
+.tiles button:nth-child(3) { background: #a8431c; }
+.tiles button:nth-child(4) { background: #5b2a86; }
+footer { background: #3b0a2a; color: #ffeef3; }

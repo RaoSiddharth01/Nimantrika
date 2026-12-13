@@ -104,5 +104,42 @@
       $('studio').scrollIntoView({ behavior: 'smooth' });
     });
   </script>
+  <style>
+  #thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px; }
+  #thumbs button { flex: 0 0 90px; padding: 3px; background: none; border: 3px solid transparent; }
+  #thumbs button[aria-pressed="true"] { border-color: #f47b20; }
+  #thumbs img { display: block; width: 100%; border-radius: 6px; }
+</style>
+<script>
+  const thumbs = document.createElement('div');
+  thumbs.id = 'thumbs';
+  $('design').closest('label').after(thumbs);
+  $('design').closest('label').hidden = true;
+
+  function showSelected() {
+    [...thumbs.children].forEach(b =>
+      b.setAttribute('aria-pressed', b.value === $('design').value));
+  }
+
+  [...$('design').options].forEach(option => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.value = option.value;
+    b.title = option.text;
+    const img = document.createElement('img');
+    img.src = `backgrounds/${option.value}.jpg`;
+    img.alt = option.text;
+    b.append(img);
+    b.onclick = () => {
+      $('design').value = option.value;
+      $('design').dispatchEvent(new Event('input'));
+      showSelected();
+    };
+    thumbs.append(b);
+  });
+
+  $('occasion').addEventListener('input', showSelected);
+  showSelected();
+</script>
 </body>
 </html>

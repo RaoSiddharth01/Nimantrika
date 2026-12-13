@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Templates | Nimantrika</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    #grid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="index.html">← Nimantrika</a></p>
+    <select id="lang" style="width:auto"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
+    <h2 data-t="choose"></h2>
+    <div id="grid"></div>
+  </main>
+  <script src="common.js"></script>
+  <script>
+    for (let n = 1; n <= 9; n++) {
+      const a = document.createElement('a');
+      a.href = `editor.html?design=image-${n}`;
+      const img = document.createElement('img');
+      img.src = `backgrounds/image-${n}.jpg`;
+      img.alt = `Template ${n}`;
+      img.onerror = () => a.remove();
+      a.append(img);
+      $('grid').append(a);
+    }
+    applyLang();
+  </script>
+</body>
+</html>

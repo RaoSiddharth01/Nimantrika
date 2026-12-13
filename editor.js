@@ -1,178 +1,645 @@
-const MSG = {
-  shaadi: [
-    ['{n} के शुभ विवाह में आप सपरिवार सादर आमंत्रित हैं।', 'You and your family are cordially invited to the wedding of {n}.', '{n} ki shaadi mein aap saparivaar aamantrit hain.'],
-    ['{n} के विवाह पर पधारकर नवदंपति को आशीर्वाद दें।', 'Join us to bless {n} as they begin their life together.', '{n} ki shaadi mein padhaar kar nav-dampati ko aashirwad dein.'],
-    ['दो दिल, दो परिवार, एक बंधन। {n} के विवाह में आपका इंतज़ार रहेगा।', 'Two hearts, two families, one bond. Celebrate the wedding of {n} with us.', 'Do dil, do parivaar, ek bandhan. {n} ki shaadi mein aapka intezaar rahega.'],
-    ['आपकी उपस्थिति से {n} के विवाह की शोभा बढ़ेगी।', 'Your presence will grace the wedding celebration of {n}.', 'Aapki maujoodgi se {n} ki shaadi ki shobha badhegi.']
-  ],
-  other: [
-    ['{n} के {o} समारोह में आप सपरिवार आमंत्रित हैं।', 'You and your family are invited to the {o} celebration of {n}.', '{n} ke {o} function mein aap saparivaar aamantrit hain.'],
-    ['{n} के {o} के अवसर पर पधारकर खुशियाँ बढ़ाएँ।', 'Join us for the {o} of {n} and add to our joy.', '{n} ke {o} par aakar hamari khushi badhaiye.'],
-    ['{n}: {o} के शुभ अवसर पर आपका हार्दिक स्वागत है।', '{n}: we warmly welcome you to the {o}.', '{n}: {o} ke shubh avsar par aapka swagat hai.'],
-    ['{o} की खुशी आपके बिना अधूरी है। {n}', 'Our {o} celebration is incomplete without you. {n}', '{o} ki khushi aapke bina adhoori hai. {n}']
-  ]
-};
+
+'use strict';
+
 const params = new URLSearchParams(location.search);
-const design = /^image-[1-9]$/.test(params.get('design')) ? params.get('design') : 'image-1';
-const bg = new Image();
-bg.src = `backgrounds/${design}.jpg`;
-let ai = {}, swapped = false, job = 0;
 
-const shown = id => ai[$(id).value]?.[lang === 'hi' ? 'hi' : 'en'] || $(id).value;
+const DESIGN_MAP = {
+  'royal-wedding': 'backgrounds/Shaadi_Card3.png',
+  'classic-wedding': 'backgrounds/shaadi-1.jpg',
+  'heritage-wedding': 'backgrounds/shaadi-2.jpg',
+  'new-beginnings': 'backgrounds/Inaguration_1.jpg'
+};
+
+let currentDesign = params.get('design') || 'royal-wedding';
+if (!DESIGN_MAP[currentDesign]) currentDesign = 'royal-wedding';
+
+let swapped = false;
+let guests = [];
+let activeOccasion = 'shaadi';
+let renderVersion = 0;
+let resizeTimer;
+
+const background = new Image();
+background.src = DESIGN_MAP[currentDesign];
+
 const wedding = () => ['shaadi', 'engagement'].includes($('occasion').value);
-function names() {
-  if (!wedding()) return shown('n1');
-  const list = [shown('n1'), shown('n2')];
-  if (swapped) list.reverse();
-  return list.filter(Boolean).join(` ${t('and')} `);
-}
-const when = id => $(id).value ? new Date($(id).value).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN',
-  { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-const mapLink = () => $('map').value.startsWith('https://') ? $('map').value
-  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent($('venue').value)}`;
-function message() {
-  if ($('msg').value === 'own') return $('own').value;
-  const set = MSG[$('occasion').value === 'shaadi' ? 'shaadi' : 'other'];
-  return set[$('msg').value || 0][li()].replace('{n}', names()).replace('{o}', t($('occasion').value));
+
+function storageKey() {
+  return `nimantrika_guests_${$('occasion').value}`;
 }
 
-function paint(type, guest) {
-  const c = document.createElement('canvas');
-  c.width = 1080; c.height = 1440;
-  const x = c.getContext('2d');
-  x.fillStyle = '#fff6e5';
-  x.fillRect(0, 0, 1080, 1440);
-  if (bg.naturalWidth) {
-    const s = Math.max(1080 / bg.naturalWidth, 1440 / bg.naturalHeight);
-    const w = bg.naturalWidth * s, h = bg.naturalHeight * s;
-    x.drawImage(bg, (1080 - w) / 2, (1440 - h) / 2, w, h);
+function loadGuests() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey()) || '[]');
+    guests = Array.isArray(data) ? data : [];
+  } catch {
+    guests = [];
   }
-  const main = `${t('date')}: ${when('d2')}`;
-  let blocks;
-  if (type === 'cover') blocks = [[guest || t('dear'), 36], [names(), 68], [message(), 42], [when('d2'), 40]];
-  else if (type === 'program') blocks = [['mehndi', 'd0'], ['haldi', 'd1'], ['shaadi', 'd2']]
-    .filter(([, d]) => $(d).value).flatMap(([k, d]) => [[t(k), 60], [when(d), 36]]);
-  else blocks = [[t('venue'), 56], [shown('venue'), 44], [$('occasion').value === 'shaadi' ? '' : main, 32], [t('scan'), 30]];
+}
 
-  const layout = scale => blocks.filter(b => b[0]).map(([text, size]) => {
-    size *= scale;
-    x.font = `${size}px "Tiro Devanagari Hindi", serif`;
-    const lines = [''];
-    for (const word of text.split(/\s+/)) {
-      const last = lines.length - 1;
-      const test = `${lines[last]} ${word}`.trim();
-      if (lines[last] && x.measureText(test).width > 660) lines.push(word);
-      else lines[last] = test;
+function saveGuests() {
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(guests));
+  } catch {
+    alert('Storage full. Please export your guest list.');
+  }
+}
+
+function getNames() {
+  let first = $('n1').value.trim();
+  let second = $('n2').value.trim();
+
+  if (swapped) [first, second] = [second, first];
+
+  if (!wedding()) return first;
+  return [first, second].filter(Boolean).join(` ${t('and')} `);
+}
+
+function formatDate(id) {
+  const value = $(id)?.value;
+  if (!value) return '';
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const locale = lang === 'hi' ? 'hi-IN' : 'en-IN';
+
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit'
+  }).format(date);
+}
+
+function getMessage() {
+  const selected = $('msg').value;
+
+  if (selected === 'own') {
+    return $('own').value.trim() || t('ownDefault');
+  }
+
+  const key = `msg${selected}`;
+  return t(key).replace('{n}', getNames() || t('dear'));
+}
+
+function getMapUrl() {
+  const entered = $('map').value.trim();
+
+  if (/^https?:\/\//i.test(entered)) {
+    try {
+      const url = new URL(entered);
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        return url.href;
+      }
+    } catch {}
+  }
+
+  if ($('venue').value.trim()) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent($('venue').value.trim())}`;
+  }
+
+  return '';
+}
+
+function drawBackground(ctx) {
+  ctx.fillStyle = '#fff8ec';
+  ctx.fillRect(0, 0, 1080, 1440);
+
+  if (!background.complete || !background.naturalWidth) return;
+
+  const scale = Math.max(
+    1080 / background.naturalWidth,
+    1440 / background.naturalHeight
+  );
+
+  const width = background.naturalWidth * scale;
+  const height = background.naturalHeight * scale;
+
+  ctx.drawImage(
+    background,
+    (1080 - width) / 2,
+    (1440 - height) / 2,
+    width,
+    height
+  );
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const words = String(text || '').split(/\s+/);
+  const lines = [];
+  let line = '';
+
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+
+    if (line && ctx.measureText(test).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
     }
-    return { lines, size };
+  }
+
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawText(ctx, text, y, size, color = '#76233d', maxWidth = 760) {
+  if (!text) return y;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.font = `${size}px "Tiro Devanagari Hindi", serif`;
+
+  const lines = wrapText(ctx, text, maxWidth);
+  const lineHeight = size * 1.55;
+
+  lines.forEach((line, index) => {
+    ctx.fillText(line, 540, y + index * lineHeight, maxWidth);
   });
-  const room = type === 'venue' ? 360 : 640;
-  let scale = 1, out = layout(scale);
-  const height = () => out.reduce((h, b) => h + b.lines.length * b.size * 1.35 + 20, 0);
-  while (height() > room && scale > 0.5) out = layout(scale -= 0.05);
-  let y = 620;
-  x.textAlign = 'center'; x.textBaseline = 'top'; x.fillStyle = '#7a1028';
-  for (const b of out) {
-    x.font = `${b.size}px "Tiro Devanagari Hindi", serif`;
-    for (const line of b.lines) { x.fillText(line, 540, y, 660); y += b.size * 1.35; }
+
+  return y + lines.length * lineHeight;
+}
+
+function drawDivider(ctx, y) {
+  ctx.strokeStyle = '#b18a54';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(350, y);
+  ctx.lineTo(730, y);
+  ctx.stroke();
+
+  ctx.fillStyle = '#a77c42';
+  ctx.font = '23px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦', 540, y);
+}
+
+function drawQR(ctx, url, y = 1090) {
+  if (!url || typeof qrcode !== 'function') return;
+
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+
+    const count = qr.getModuleCount();
+    const size = Math.min(210 / count, 7);
+    const total = count * size;
+    const left = (1080 - total) / 2;
+
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(left - 15, y - 15, total + 30, total + 30);
+
+    ctx.fillStyle = '#231b1d';
+
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (qr.isDark(row, col)) {
+          ctx.fillRect(
+            left + col * size,
+            y + row * size,
+            size,
+            size
+          );
+        }
+      }
+    }
+
+    ctx.font = '22px "Tiro Devanagari Hindi", serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#76233d';
+    ctx.fillText(t('scan'), 540, y + total + 65);
+  } catch (error) {
+    console.error('QR generation failed:', error);
+  }
+}
+
+function createCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1440;
+  return canvas;
+}
+
+function paintCover(guest = '') {
+  const canvas = createCanvas();
+  const ctx = canvas.getContext('2d');
+
+  drawBackground(ctx);
+
+  const occasionName = t($('occasion').value);
+  const guestName = guest || $('guestPreview').value.trim();
+
+  let y = 450;
+
+  if (guestName) {
+    y = drawText(ctx, guestName, y, 34);
+    y += 24;
+  } else {
+    y = drawText(ctx, t('dear'), y, 31);
     y += 20;
   }
-  if (type === 'venue' && $('venue').value) {
-    const qr = qrcode(0, 'M');
-    qr.addData(mapLink()); qr.make();
-    const n = qr.getModuleCount(), cell = Math.floor(240 / n), left = 540 - n * cell / 2;
-    x.fillStyle = '#fff'; x.fillRect(left - 16, 994, n * cell + 32, n * cell + 32);
-    x.fillStyle = '#000';
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
-      if (qr.isDark(r, k)) x.fillRect(left + k * cell, 1010 + r * cell, cell, cell);
+
+  y = drawText(ctx, '✦', y, 35, '#b18a54');
+  y += 24;
+
+  const title = getNames() || occasionName;
+  y = drawText(ctx, title, y, 65, '#641b35', 780);
+  y += 20;
+
+  drawDivider(ctx, y);
+  y += 60;
+
+  const message = getMessage();
+  y = drawText(ctx, message, y, 33, '#71384a', 760);
+  y += 35;
+
+  drawText(ctx, '✦', y, 28, '#b18a54');
+  y += 45;
+
+  const date = formatDate('d2');
+  if (date) {
+    drawText(ctx, date, y, 32);
+    y += 60;
   }
-  return c;
+
+  if ($('venue').value.trim()) {
+    drawText(ctx, $('venue').value.trim(), y, 28, '#71384a');
+  }
+
+  return canvas;
 }
 
-const build = guest => (($('occasion').value === 'shaadi') ? ['cover', 'program', 'venue'] : ['cover', 'venue'])
-  .map(type => paint(type, guest));
+function paintProgram(guest = '') {
+  const canvas = createCanvas();
+  const ctx = canvas.getContext('2d');
+
+  drawBackground(ctx);
+
+  let y = 390;
+
+  if (guest) {
+    y = drawText(ctx, guest, y, 30);
+    y += 20;
+  }
+
+  y = drawText(ctx, t('occasion'), y, 29);
+  y += 25;
+
+  y = drawText(ctx, '✦', y, 34, '#b18a54');
+  y += 35;
+
+  const events = [];
+
+  if ($('d0').value) events.push([t('mehndi'), formatDate('d0')]);
+  if ($('d1').value) events.push([t('haldi'), formatDate('d1')]);
+  if ($('d2').value) events.push([t('shaadi'), formatDate('d2')]);
+
+  if (!events.length) {
+    events.push([t('date'), t('ownDefault')]);
+  }
+
+  for (const [title, date] of events) {
+    y = drawText(ctx, title, y, 40);
+    y += 10;
+    y = drawText(ctx, date, y, 27, '#71384a');
+    y += 55;
+    drawDivider(ctx, y);
+    y += 55;
+  }
+
+  return canvas;
+}
+
+function paintVenue(guest = '') {
+  const canvas = createCanvas();
+  const ctx = canvas.getContext('2d');
+
+  drawBackground(ctx);
+
+  let y = 490;
+
+  if (guest) {
+    y = drawText(ctx, guest, y, 29);
+    y += 25;
+  }
+
+  y = drawText(ctx, t('venue'), y, 38);
+  y += 30;
+
+  drawDivider(ctx, y);
+  y += 70;
+
+  const venue = $('venue').value.trim();
+  if (venue) {
+    y = drawText(ctx, venue, y, 40);
+    y += 25;
+  }
+
+  const url = getMapUrl();
+
+  if (url) {
+    drawQR(ctx, url, 930);
+  } else if (!venue) {
+    drawText(ctx, t('date'), y, 26);
+  }
+
+  return canvas;
+}
+
+function buildCards(guest = '') {
+  if ($('occasion').value === 'shaadi') {
+    return [
+      paintCover(guest),
+      paintProgram(guest),
+      paintVenue(guest)
+    ];
+  }
+
+  return [
+    paintCover(guest),
+    paintVenue(guest)
+  ];
+}
 
 async function render() {
-  const id = ++job;
-  const shaadi = $('occasion').value === 'shaadi';
-  $('second').hidden = !wedding();
-  $('r0').hidden = $('r1').hidden = !shaadi;
-  $('mainlabel').textContent = shaadi ? t('shaadi') : t('date');
-  $('own').hidden = $('msg').value !== 'own';
-  await document.fonts.load('40px "Tiro Devanagari Hindi"', 'अ A');
-  await bg.decode().catch(() => {});
-  if (id === job) $('pages').replaceChildren(...build());
+  const version = ++renderVersion;
+
+  $('secondNameField').hidden = !wedding();
+  $('swap').hidden = !wedding();
+  $('weddingDates').hidden = $('occasion').value !== 'shaadi';
+
+  const mainLabel = $('mainDateLabel');
+  mainLabel.textContent = t('date');
+
+  $('customMessageField').hidden = $('msg').value !== 'own';
+
+  await document.fonts.ready;
+  await background.decode().catch(() => {});
+
+  if (version !== renderVersion) return;
+
+  const cards = buildCards();
+
+  $('pages').replaceChildren(...cards);
 }
 
 function fillMessages() {
-  const old = $('msg').value || '0';
-  const set = MSG[$('occasion').value === 'shaadi' ? 'shaadi' : 'other'];
-  $('msg').replaceChildren(...set.map((m, i) =>
-    new Option(m[li()].replace('{n}', '…').replace('{o}', t($('occasion').value)), i)), new Option(t('own'), 'own'));
-  $('msg').value = old;
+  const oldValue = $('msg').value || '0';
+
+  $('msg').replaceChildren(
+    ...[0, 1, 2, 3].map(index =>
+      new Option(t(`msg${index}`).replace('{n}', '…'), String(index))
+    ),
+    new Option(t('messageOwn'), 'own')
+  );
+
+  $('msg').value = ['0', '1', '2', '3', 'own'].includes(oldValue)
+    ? oldValue
+    : '0';
 }
 
-async function askAI() {
-  const texts = ['n1', 'n2', 'venue'].map(i => $(i).value).filter(v => v && !ai[v]);
-  if (!texts.length) return;
-  try {
-    const res = await fetch('/api/names', { method: 'POST', body: JSON.stringify({ texts }) });
-    if (!res.ok) return;
-    (await res.json()).forEach((r, i) => ai[texts[i]] = r);
-    swapped = ai[$('n1').value]?.gender === 'f' && ai[$('n2').value]?.gender === 'm';
-    render();
-  } catch {}
+function saveBlob(blob, filename) {
+  if (!blob) throw new Error('Canvas image could not be created.');
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-const files = async guest => Promise.all(build(guest).map((c, i) =>
-  new Promise(r => c.toBlob(b => r(new File([b], `card-${i + 1}.png`, { type: 'image/png' })), 'image/png'))));
-function save(file) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(file);
-  a.download = file.name;
-  a.click();
+function canvasToBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error('Image export failed.'));
+    }, 'image/png');
+  });
 }
 
-let guests = [];
-try { guests = JSON.parse(localStorage.getItem('guests')) || []; } catch {}
-function btn(text, fn) {
-  const b = document.createElement('button');
-  b.textContent = text; b.onclick = fn;
-  return b;
+async function downloadCards(guest = '') {
+  await document.fonts.ready;
+  await background.decode().catch(() => {});
+
+  const cards = buildCards(guest);
+
+  for (let i = 0; i < cards.length; i++) {
+    const blob = await canvasToBlob(cards[i]);
+    const filename = `nimantrika-${$('occasion').value}-${i + 1}.png`;
+    saveBlob(blob, filename);
+  }
 }
-function list() {
-  try { localStorage.setItem('guests', JSON.stringify(guests)); } catch {}
-  $('list').replaceChildren(...guests.map((g, i) => {
+
+function renderGuests() {
+  const list = $('list');
+  const count = $('guestCount');
+
+  count.textContent = `${guests.length} ${t('guestCount')}`;
+
+  if (!guests.length) {
+    const empty = document.createElement('li');
+    empty.className = 'guest-empty';
+    empty.textContent = t('noGuests');
+    list.replaceChildren(empty);
+    return;
+  }
+
+  list.replaceChildren(...guests.map((guest, index) => {
     const row = document.createElement('li');
-    row.append(`${g.name} (+${g.phone}) `,
-      btn(t('share'), async () => {
-        const f = await files(g.name);
-        if (navigator.canShare?.({ files: f })) navigator.share({ files: f }).catch(() => {});
-        else f.forEach(save);
-      }),
-      btn('WhatsApp', () => window.open(`https://wa.me/${g.phone}?text=${encodeURIComponent(
-        `${g.name}, ${message()}\n${when('d2')}\n${$('venue').value}\n${mapLink()}`)}`, '_blank')),
-      btn(t('remove'), () => { guests.splice(i, 1); list(); }));
+
+    const info = document.createElement('span');
+    info.textContent = `${guest.name} · +${guest.phone}`;
+
+    const actions = document.createElement('div');
+
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.textContent = t('share');
+    share.addEventListener('click', () => shareGuest(guest));
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = t('remove');
+    remove.addEventListener('click', () => {
+      guests.splice(index, 1);
+      saveGuests();
+      renderGuests();
+    });
+
+    actions.append(share, remove);
+    row.append(info, actions);
     return row;
   }));
 }
 
-$('add').onclick = () => {
+async function shareGuest(guest) {
+  const text = [
+    `${guest.name}, ${getMessage()}`,
+    formatDate('d2'),
+    $('venue').value.trim(),
+    getMapUrl()
+  ].filter(Boolean).join('\n');
+
+  const cards = buildCards(guest.name);
+
+  try {
+    const files = await Promise.all(cards.map(async (canvas, index) => {
+      const blob = await canvasToBlob(canvas);
+      return new File([blob], `nimantrika-${index + 1}.png`, {
+        type: 'image/png'
+      });
+    }));
+
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({ files, title: 'Nimantrika Invitation', text });
+      return;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+
+  window.open(
+    `https://wa.me/${guest.phone}?text=${encodeURIComponent(text)}`,
+    '_blank',
+    'noopener'
+  );
+}
+
+function addGuest() {
+  const name = $('gname').value.trim();
+
   let phone = $('gphone').value.replace(/\D/g, '').replace(/^0+/, '');
+
+  if (!name) {
+    alert(t('noName'));
+    return;
+  }
+
   if (phone.length === 10) phone = '91' + phone;
-  if (!$('gname').value.trim() || phone.length < 11) return;
-  guests.push({ name: $('gname').value.trim(), phone });
-  $('gname').value = $('gphone').value = '';
-  list();
-};
-$('download').onclick = async () => (await files()).forEach(save);
-$('swap').onclick = () => { swapped = !swapped; render(); };
-$('form').addEventListener('input', render);
-$('occasion').addEventListener('change', () => { fillMessages(); render(); });
-['n1', 'n2', 'venue'].forEach(i => $(i).addEventListener('change', askAI));
-$('venue').addEventListener('change', () => {
-  $('mapview').hidden = !$('venue').value;
-  $('mapview').src = `https://www.google.com/maps?q=${encodeURIComponent($('venue').value)}&output=embed`;
-});
-document.addEventListener('langchange', () => { fillMessages(); render(); list(); });
-applyLang();
+
+  if (!/^91\d{10}$/.test(phone)) {
+    alert(t('badPhone'));
+    return;
+  }
+
+  if (guests.some(guest => guest.name.toLowerCase() === name.toLowerCase()
+    && guest.phone === phone)) {
+    alert(t('guestExists'));
+    return;
+  }
+
+  guests.push({ name, phone });
+
+  $('gname').value = '';
+  $('gphone').value = '';
+
+  saveGuests();
+  renderGuests();
+}
+
+function exportGuests() {
+  if (!guests.length) {
+    alert(t('noGuests'));
+    return;
+  }
+
+  const escapeCSV = value => `"${String(value).replace(/"/g, '""')}"`;
+
+  const rows = [
+    ['Name', 'Phone'],
+    ...guests.map(guest => [guest.name, guest.phone])
+  ];
+
+  const csv = '\ufeff' + rows.map(row => row.map(escapeCSV).join(',')).join('\r\n');
+
+  saveBlob(
+    new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+    'nimantrika-guests.csv'
+  );
+}
+
+function changeOccasion() {
+  activeOccasion = $('occasion').value;
+
+  loadGuests();
+  fillMessages();
+  renderGuests();
+  render();
+}
+
+function initialise() {
+  $('occasion').value = params.get('occasion') || 'shaadi';
+
+  if (!['shaadi', 'engagement', 'birthday', 'inauguration'].includes($('occasion').value)) {
+    $('occasion').value = 'shaadi';
+  }
+
+  activeOccasion = $('occasion').value;
+
+  loadGuests();
+  fillMessages();
+
+  $('occasion').addEventListener('change', changeOccasion);
+  $('swap').addEventListener('click', () => {
+    swapped = !swapped;
+    render();
+  });
+
+  $('add').addEventListener('click', addGuest);
+  $('download').addEventListener('click', async () => {
+    const button = $('download');
+    button.disabled = true;
+
+    try {
+      await downloadCards();
+    } catch (error) {
+      console.error(error);
+      alert(t('downloadError'));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('exportGuests').addEventListener('click', exportGuests);
+
+  $('form').addEventListener('input', event => {
+    if (event.target.id === 'occasion') return;
+    render();
+  });
+
+  $('msg').addEventListener('change', render);
+
+  $('venue').addEventListener('change', () => {
+    const map = getMapUrl();
+    const mapView = $('mapview');
+
+    if (mapView) {
+      mapView.hidden = !map;
+      if (map) mapView.src = `https://www.google.com/maps?q=${encodeURIComponent($('venue').value)}&output=embed`;
+    }
+  });
+
+  document.addEventListener('langchange', () => {
+    fillMessages();
+    renderGuests();
+    render();
+  });
+
+  $('year').textContent = new Date().getFullYear();
+
+  renderGuests();
+  render();
+}
+
+initialise();
+

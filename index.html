@@ -1,75 +1,191 @@
-<!doctype html>
-<html>
+
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nimantrika | Digital nimantran card</title>
+  <meta name="theme-color" content="#fbf7f0">
+  <meta name="description" content="Nimantrika — Create beautiful Indian digital invitations for weddings, engagements, birthdays and special occasions.">
+  <title>Nimantrika — The Art of Inviting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tiro+Devanagari+Hindi&family=Yeseva+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <nav class="top"><div class="wrap">
-    <a class="brand" href="index.html">Nimantrika</a>
-    <select id="lang"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
-  </div></nav>
+<body class="home-page">
 
-  <header class="hero"><div class="wrap hero-grid">
-    <div>
-      <h1 data-t="tag"></h1>
-      <p data-t="sub"></p>
-      <a class="cta" href="#occasions" data-t="start"></a>
-    </div>
-    <div class="fan">
-      <img src="backgrounds/image-1.jpg" alt="" onerror="this.remove()">
-      <img src="backgrounds/image-2.jpg" alt="" onerror="this.remove()">
-      <img src="backgrounds/image-3.jpg" alt="" onerror="this.remove()">
-    </div>
-  </div></header>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">न</span>
+        <span class="brand-name">Nimantrika<small>THE ART OF INVITING</small></span>
+      </a>
 
-  <main class="wrap">
-    <section id="occasions">
-      <h2 data-t="pick"></h2>
-      <div class="tiles">
-        <button onclick="location.href='editor.html?occasion=shaadi'" data-t="shaadi"></button>
-        <button onclick="location.href='editor.html?occasion=engagement'" data-t="engagement"></button>
-        <button onclick="location.href='editor.html?occasion=birthday'" data-t="birthday"></button>
-        <button onclick="location.href='editor.html?occasion=inauguration'" data-t="inauguration"></button>
+      <nav class="main-nav">
+        <a href="#collections" data-t="navTemplates">Templates</a>
+        <a href="#how" data-t="navHow">How it works</a>
+        <a href="#about" data-t="navAbout">Our story</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="lang" class="language-select" aria-label="Choose language">
+          <option value="hi">हिन्दी</option>
+          <option value="en">English</option>
+          <option value="hl">Hinglish</option>
+        </select>
+        <a class="nav-cta" href="templates.html" data-t="navCreate">Create invitation <span>↗</span></a>
+      </div>
+      <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="hero-texture"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow light-eyebrow">
+            <span></span><span data-t="heroEyebrow">A LITTLE ART. A LOT OF HEART.</span><span></span>
+          </div>
+
+          <h1 data-t="tag">हर खास पल की शुरुआत,<br>एक खूबसूरत निमंत्रण से।</h1>
+
+          <p data-t="heroSub">
+            रिश्तों की गर्माहट और भारतीय परंपराओं की खूबसूरती —
+            अब आपके अपने अंदाज़ में।
+          </p>
+
+          <div class="hero-actions">
+            <a href="templates.html" class="button button-gold">
+              <span data-t="start">अपना निमंत्रण बनाएँ</span>
+              <span class="button-arrow">↗</span>
+            </a>
+            <a href="#collections" class="text-link" data-t="explore">डिज़ाइन देखें <span>↓</span></a>
+          </div>
+
+          <div class="hero-note">
+            <span class="note-icon">✳</span>
+            <span data-t="heroNote">No account needed · Made with love</span>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-label="Indian wedding invitation artwork">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="hero-card hero-card-back">
+            <img src="backgrounds/shaadi-1.jpg" alt="Traditional invitation artwork">
+          </div>
+          <div class="hero-card hero-card-front">
+            <img src="backgrounds/Shaadi_Card3.png" alt="Indian royal wedding invitation artwork">
+            <div class="card-caption">
+              <span>THE WEDDING COLLECTION</span>
+              <span>01 — 04</span>
+            </div>
+          </div>
+          <div class="floating-seal">✦<small>आपका<br>निमंत्रण</small></div>
+          <span class="hero-spark spark-one">✳</span>
+          <span class="hero-spark spark-two">✧</span>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <span data-t="heroBottom">MADE FOR YOUR MOMENTS</span>
+        <span>INDIAN CELEBRATIONS · DIGITAL INVITATIONS</span>
       </div>
     </section>
-    <section>
-      <h2 data-t="how"></h2>
-      <div class="three">
-        <div><h3>1</h3><p data-t="s1"></p></div>
-        <div><h3>2</h3><p data-t="s2"></p></div>
-        <div><h3>3</h3><p data-t="s3"></p></div>
+
+    <section class="occasion-section section-shell" id="collections">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow"><span></span><span data-t="collectionEyebrow">FIND YOUR OCCASION</span></span>
+          <h2 data-t="pick">हर खुशी का अपना एक अंदाज़।</h2>
+        </div>
+        <p data-t="collectionSub">Choose a celebration. We'll help you make its invitation memorable.</p>
+      </div>
+
+      <div class="occasion-grid">
+        <a href="templates.html?occasion=shaadi" class="occasion-card occasion-wedding">
+          <div class="occasion-number">01</div>
+          <div class="occasion-visual"><span>शुभ<br>विवाह</span></div>
+          <div class="occasion-info"><div><h3 data-t="shaadi">विवाह</h3><p data-t="weddingDesc">A celebration of two hearts</p></div><span class="round-arrow">↗</span></div>
+        </a>
+
+        <a href="templates.html?occasion=engagement" class="occasion-card occasion-engagement">
+          <div class="occasion-number">02</div>
+          <div class="occasion-visual"><span>सगाई</span></div>
+          <div class="occasion-info"><div><h3 data-t="engagement">सगाई</h3><p data-t="engagementDesc">The beginning of forever</p></div><span class="round-arrow">↗</span></div>
+        </a>
+
+        <a href="templates.html?occasion=birthday" class="occasion-card occasion-birthday">
+          <div class="occasion-number">03</div>
+          <div class="occasion-visual"><span>जन्मदिन</span></div>
+          <div class="occasion-info"><div><h3 data-t="birthday">जन्मदिन</h3><p data-t="birthdayDesc">Another year, more memories</p></div><span class="round-arrow">↗</span></div>
+        </a>
+
+        <a href="templates.html?occasion=inauguration" class="occasion-card occasion-inauguration">
+          <div class="occasion-number">04</div>
+          <div class="occasion-visual"><span>शुभारंभ</span></div>
+          <div class="occasion-info"><div><h3 data-t="inauguration">उद्घाटन</h3><p data-t="inaugurationDesc">A beautiful new beginning</p></div><span class="round-arrow">↗</span></div>
+        </a>
       </div>
     </section>
-    <section>
-      <h2 data-t="why"></h2>
-      <div class="three">
-        <div data-t="f1"></div>
-        <div data-t="f2"></div>
-        <div data-t="f3"></div>
+
+    <section class="story-section" id="about">
+      <div class="story-inner section-shell">
+        <div class="story-art">
+          <img src="backgrounds/Inaguration_1.jpg" alt="Traditional Indian invitation design">
+          <span class="story-stamp">CRAFTED<br>WITH CARE</span>
+        </div>
+        <div class="story-copy">
+          <span class="eyebrow"><span></span><span data-t="storyEyebrow">A THOUGHT BEHIND EVERY INVITATION</span></span>
+          <h2 data-t="whyTitle">निमंत्रण सिर्फ़ एक कार्ड नहीं,<br>एक एहसास है।</h2>
+          <p data-t="whyText">हर उत्सव की शुरुआत अपनों को याद करने से होती है। Nimantrika उसी भावना को खूबसूरत डिजिटल निमंत्रण में बदलता है।</p>
+          <div class="story-points">
+            <div><span>01</span><p data-t="f1">आपकी भाषा, आपका अंदाज़</p></div>
+            <div><span>02</span><p data-t="f2">खूबसूरत कार्ड और लोकेशन QR</p></div>
+            <div><span>03</span><p data-t="f3">बिना लॉगिन, सीधे आपके डिवाइस पर</p></div>
+          </div>
+          <a href="templates.html" class="text-link dark-link"><span data-t="storyLink">अपना कार्ड बनाएँ</span> <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-section section-shell" id="how">
+      <div class="section-heading centered-heading">
+        <span class="eyebrow"><span></span><span data-t="howEyebrow">SIMPLE BY DESIGN</span><span></span></span>
+        <h2 data-t="how">तीन आसान कदम। एक यादगार निमंत्रण।</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-item"><span class="step-no">01</span><div class="step-symbol">✳</div><h3 data-t="step1Title">अपना अवसर चुनें</h3><p data-t="s1">शादी, सगाई, जन्मदिन या कोई नई शुरुआत।</p></article>
+        <article class="step-item"><span class="step-no">02</span><div class="step-symbol">✎</div><h3 data-t="step2Title">अपने अंदाज़ में सजाएँ</h3><p data-t="s2">नाम, तारीख, जगह और संदेश जोड़ें।</p></article>
+        <article class="step-item"><span class="step-no">03</span><div class="step-symbol">↗</div><h3 data-t="step3Title">अपनों तक पहुँचाएँ</h3><p data-t="s3">डाउनलोड करें और WhatsApp पर साझा करें।</p></article>
+      </div>
+    </section>
+
+    <section class="closing-section">
+      <div class="closing-inner">
+        <span class="eyebrow light-eyebrow"><span></span><span data-t="closingEyebrow">YOUR MOMENT DESERVES A BEAUTIFUL BEGINNING</span><span></span></span>
+        <h2 data-t="closingTitle">तो, किस खुशी का निमंत्रण है?</h2>
+        <a href="templates.html" class="button button-gold"><span data-t="start">अपना निमंत्रण बनाएँ</span><span class="button-arrow">↗</span></a>
       </div>
     </section>
   </main>
-  <footer>Nimantrika</footer>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <a href="index.html" class="brand footer-brand"><span class="brand-mark">न</span><span class="brand-name">Nimantrika<small>THE ART OF INVITING</small></span></a>
+      <p data-t="footerText">हर रिश्ते के नाम, एक खूबसूरत निमंत्रण।</p>
+      <span>© <span id="year"></span> Nimantrika</span>
+    </div>
+  </footer>
 
   <script src="common.js"></script>
   <script>
-    Object.assign(T, {
-      sub: ['शादी, सगाई, जन्मदिन या उद्घाटन का कार्ड कुछ ही मिनट में।', 'Wedding, engagement, birthday or opening cards in minutes.', 'Shaadi, sagai, birthday ya udghatan ka card kuch hi minute mein.'],
-      start: ['कार्ड बनाएँ', 'Create your card', 'Card banaiye'],
-      pick: ['किस खुशी का निमंत्रण है?', 'What are you celebrating?', 'Kis khushi ka nimantran hai?'],
-      how: ['कैसे बनेगा', 'How it works', 'Kaise banega'],
-      s1: ['अवसर चुनें और जानकारी भरें।', 'Pick an occasion and fill in the details.', 'Occasion chunein aur details bharein.'],
-      s2: ['अपनी जानकारी के साथ टेम्पलेट देखकर चुनें।', 'Preview templates with your details and choose one.', 'Apni details ke saath template dekh kar chunein.'],
-      s3: ['डाउनलोड करें या मेहमानों को भेजें।', 'Download it or send it to your guests.', 'Download karein ya mehmaanon ko bhejein.'],
-      why: ['निमंत्रिका क्यों', 'Why Nimantrika', 'Nimantrika kyun'],
-      f1: ['हिन्दी, English और Hinglish', 'Hindi, English and Hinglish', 'Hindi, English aur Hinglish'],
-      f2: ['कार्ड पर स्थान का QR कोड', 'Venue QR code on your card', 'Card par venue ka QR code'],
-      f3: ['बिना लॉगिन, मेहमान सूची आपके फ़ोन में', 'No login, guest list stays on your phone', 'Bina login, guest list aapke phone mein']
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('mobileMenu').addEventListener('click', () => {
+      document.querySelector('.main-nav').classList.toggle('nav-open');
     });
     applyLang();
   </script>
 </body>
 </html>
+

@@ -1,35 +1,130 @@
-<!doctype html>
-<html>
+
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Templates | Nimantrika</title>
+  <meta name="theme-color" content="#fbf7f0">
+  <title>Invitation Collection — Nimantrika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <style>
-    #grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-    #grid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; }
-  </style>
 </head>
-<body>
-  <main class="wrap">
-    <p><a href="index.html">← Nimantrika</a></p>
-    <select id="lang" style="width:auto"><option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option></select>
-    <h2 data-t="choose"></h2>
-    <div id="grid"></div>
+<body class="collection-page">
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">न</span>
+        <span class="brand-name">Nimantrika<small>THE ART OF INVITING</small></span>
+      </a>
+      <div class="nav-actions">
+        <select id="lang" class="language-select" aria-label="Choose language">
+          <option value="hi">हिन्दी</option><option value="en">English</option><option value="hl">Hinglish</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-shell collection-main">
+    <a href="index.html" class="back-link">← <span data-t="backHome">होम पर वापस</span></a>
+
+    <div class="collection-heading">
+      <span class="eyebrow"><span></span><span data-t="collectionEyebrow">THE NIMANTRIKA COLLECTION</span></span>
+      <h1 data-t="choose">एक डिज़ाइन चुनें। अपनी कहानी सजाएँ।</h1>
+      <p data-t="chooseSub">हर अवसर के लिए सोच-समझकर चुने गए डिज़ाइन। अपना पसंदीदा चुनें और उसे अपना बनाएँ।</p>
+    </div>
+
+    <div class="collection-toolbar">
+      <div class="filter-group" id="occasionFilters">
+        <button class="filter-button active" data-filter="all" data-t="allDesigns">सभी डिज़ाइन</button>
+        <button class="filter-button" data-filter="shaadi" data-t="shaadi">विवाह</button>
+        <button class="filter-button" data-filter="engagement" data-t="engagement">सगाई</button>
+        <button class="filter-button" data-filter="birthday" data-t="birthday">जन्मदिन</button>
+        <button class="filter-button" data-filter="inauguration" data-t="inauguration">उद्घाटन</button>
+      </div>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <div class="template-grid" id="templateGrid">
+      <article class="template-card" data-design="royal-wedding" data-occasions="shaadi engagement">
+        <a class="template-image" href="editor.html?occasion=shaadi&design=royal-wedding">
+          <img src="backgrounds/Shaadi_Card3.png" alt="Royal floral wedding invitation" loading="lazy">
+          <span class="template-tag">01 / ROYAL</span>
+          <span class="template-overlay">Use this design ↗</span>
+        </a>
+        <div class="template-meta"><div><h2 data-t="templateRoyal">The Royal Baraat</h2><p data-t="templateRoyalSub">Floral · Traditional · Grand</p></div><a href="editor.html?occasion=shaadi&design=royal-wedding" class="template-select" aria-label="Select Royal Baraat">↗</a></div>
+      </article>
+
+      <article class="template-card" data-design="classic-wedding" data-occasions="shaadi engagement">
+        <a class="template-image" href="editor.html?occasion=shaadi&design=classic-wedding">
+          <img src="backgrounds/shaadi-1.jpg" alt="Classic wedding invitation" loading="lazy">
+          <span class="template-tag">02 / CLASSIC</span>
+          <span class="template-overlay">Use this design ↗</span>
+        </a>
+        <div class="template-meta"><div><h2 data-t="templateClassic">The Classic Vows</h2><p data-t="templateClassicSub">Elegant · Warm · Timeless</p></div><a href="editor.html?occasion=shaadi&design=classic-wedding" class="template-select" aria-label="Select Classic Vows">↗</a></div>
+      </article>
+
+      <article class="template-card" data-design="heritage-wedding" data-occasions="shaadi engagement">
+        <a class="template-image" href="editor.html?occasion=shaadi&design=heritage-wedding">
+          <img src="backgrounds/shaadi-2.jpg" alt="Heritage wedding invitation" loading="lazy">
+          <span class="template-tag">03 / HERITAGE</span>
+          <span class="template-overlay">Use this design ↗</span>
+        </a>
+        <div class="template-meta"><div><h2 data-t="templateHeritage">The Heritage Edit</h2><p data-t="templateHeritageSub">Artisan · Cultural · Rich</p></div><a href="editor.html?occasion=shaadi&design=heritage-wedding" class="template-select" aria-label="Select Heritage Edit">↗</a></div>
+      </article>
+
+      <article class="template-card" data-design="new-beginnings" data-occasions="inauguration birthday">
+        <a class="template-image" href="editor.html?occasion=inauguration&design=new-beginnings">
+          <img src="backgrounds/Inaguration_1.jpg" alt="New beginnings invitation" loading="lazy">
+          <span class="template-tag">04 / CELEBRATE</span>
+          <span class="template-overlay">Use this design ↗</span>
+        </a>
+        <div class="template-meta"><div><h2 data-t="templateNew">New Beginnings</h2><p data-t="templateNewSub">Minimal · Festive · Joyful</p></div><a href="editor.html?occasion=inauguration&design=new-beginnings" class="template-select" aria-label="Select New Beginnings">↗</a></div>
+      </article>
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <span>✳</span><h2 data-t="emptyTitle">इस श्रेणी में अभी डिज़ाइन उपलब्ध नहीं हैं।</h2>
+      <p data-t="emptySub">दूसरी श्रेणी चुनकर देखें।</p>
+      <button class="button button-dark" id="showAll" data-t="allDesigns">सभी डिज़ाइन देखें</button>
+    </div>
   </main>
+
+  <footer class="site-footer compact-footer">
+    <div class="footer-main">
+      <a href="index.html" class="brand footer-brand"><span class="brand-mark">न</span><span class="brand-name">Nimantrika<small>THE ART OF INVITING</small></span></a>
+      <span>© <span id="year"></span> Nimantrika</span>
+    </div>
+  </footer>
+
   <script src="common.js"></script>
   <script>
-    for (let n = 1; n <= 9; n++) {
-      const a = document.createElement('a');
-      a.href = `editor.html?design=image-${n}`;
-      const img = document.createElement('img');
-      img.src = `backgrounds/image-${n}.jpg`;
-      img.alt = `Template ${n}`;
-      img.onerror = () => a.remove();
-      a.append(img);
-      $('grid').append(a);
+    const cards = [...document.querySelectorAll('.template-card')];
+    const filters = [...document.querySelectorAll('[data-filter]')];
+    const params = new URLSearchParams(location.search);
+    let activeFilter = params.get('occasion') || 'all';
+
+    function showTemplates(filter) {
+      activeFilter = filter;
+      let visible = 0;
+      cards.forEach(card => {
+        const show = filter === 'all' || card.dataset.occasions.split(' ').includes(filter);
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      filters.forEach(button => button.classList.toggle('active', button.dataset.filter === filter));
+      document.getElementById('emptyState').hidden = visible !== 0;
+      document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'design' : 'designs'}`;
     }
+
+    filters.forEach(button => button.addEventListener('click', () => showTemplates(button.dataset.filter)));
+    document.getElementById('showAll').addEventListener('click', () => showTemplates('all'));
+    document.getElementById('year').textContent = new Date().getFullYear();
+    showTemplates(['shaadi','engagement','birthday','inauguration'].includes(activeFilter) ? activeFilter : 'all');
     applyLang();
   </script>
 </body>
 </html>
+
